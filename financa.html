@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Financeiro</title>
+
+<style>
+  /* ======== ESTILOS GERAIS ======== */
+  body {
+    font-family: "Poppins", sans-serif;
+    background-color: #f2f4f8; /* cor de fundo da página */
+    margin: 0;
+  }
+
+  /* Container principal das telas (login, cadastro, app) */
+  .container {
+    max-width: 800px;
+    background: white;
+    margin: 50px auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+  }
+
+  h2, h3 {
+    text-align: center;
+  }
+
+  /* Campos de entrada e botões */
+  input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+  }
+
+  button {
+    background-color: #4CAF50;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #45a049;
+  }
+
+  /* Classe usada para esconder um elemento (ex: trocar tela de login por app) */
+  .hidden {
+    display: none;
+  }
+
+  /* Barra superior do sistema (dashboard) */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #4CAF50;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  /* Botão de sair */
+  .logout {
+    background-color: #d9534f;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+  }
+
+  /* Cards de resumo (entradas, saídas, saldo) */
+  .cards {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    gap: 10px;
+  }
+
+  .card {
+    flex: 1;
+    background: #f9fafb;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    text-align: center;
+  }
+
+  .card h4 {
+    margin-bottom: 8px;
+  }
+
+  /* Tabela das transações */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+
+  th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+  }
+
+  th {
+    background: #f1f1f1;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== TELA DE LOGIN ===================== -->
+<div class="container" id="login-container">
+  <h2>Login</h2>
+  <!-- Campos para digitar usuário e senha -->
+  <input type="text" id="login-usuario" placeholder="Usuário">
+  <input type="password" id="login-senha" placeholder="Senha">
+
+  <!-- Botão que chama a função login() -->
+  <button onclick="login()">Entrar</button>
+  <hr>
+  <h3>Não tem conta?</h3>
+  <!-- Botão para mudar para a tela de cadastro -->
+  <button onclick="mostrarCadastro()">Criar nova conta</button>
+</div>
+
+<!-- ===================== TELA DE CADASTRO ===================== -->
+<div class="container hidden" id="cadastro-container">
+  <h2>Criar Conta</h2>
+  <!-- Campos para novo usuário -->
+  <input type="text" id="cadastro-usuario" placeholder="Usuário">
+  <input type="password" id="cadastro-senha" placeholder="Senha">
+
+  <!-- Botão para salvar cadastro -->
+  <button onclick="cadastrar()">Cadastrar</button>
+  <!-- Voltar para tela de login -->
+  <button onclick="mostrarLogin()">Voltar ao Login</button>
+</div>
+
+<!-- ===================== TELA PRINCIPAL (APP) ===================== -->
+<div class="container hidden" id="app-container">
+  <!-- Barra superior com título e botão de sair -->
+  <div class="topbar">
+    <h3>Gestão Financeira</h3>
+    <button class="logout" onclick="logout()">Sair</button>
+  </div>
+
+  <!-- Resumo financeiro -->
+  <div class="cards">
+    <div class="card">
+      <h4>Entradas</h4>
+      <p id="total-entradas">R$ 0,00</p>
+    </div>
+    <div class="card">
+      <h4>Saídas</h4>
+      <p id="total-saidas">R$ 0,00</p>
+    </div>
+    <div class="card">
+      <h4>Saldo Total</h4>
+      <p id="saldo-total">R$ 0,00</p>
+    </div>
+  </div>
+
+  <hr>
+  <!-- Seção de nova transação -->
+  <h3>Nova Transação</h3>
+  <input type="text" id="descricao" placeholder="Descrição da transação">
+  <input type="number" id="valor" placeholder="Valor (R$)">
+  <select id="tipo">
+    <option value="entrada">Entrada</option>
+    <option value="saida">Saída</option>
+  </select>
+  <button onclick="adicionarTransacao()">Adicionar</button>
+
+  <hr>
+  <!-- Histórico -->
+  <h3>Histórico de Transações</h3>
+
+  <!-- Filtro para mostrar só entradas, saídas ou todas -->
+  <select id="filtro" onchange="filtrarTransacoes()">
+    <option value="todas">Todas</option>
+    <option value="entrada">Entradas</option>
+    <option value="saida">Saídas</option>
+  </select>
+
+  <!-- Tabela com todas as transações -->
+  <table id="tabela">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Descrição</th>
+        <th>Tipo</th>
+        <th>Valor</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  // ===================== VARIÁVEIS GLOBAIS =====================
+  let usuarioLogado = null; // armazena o nome do usuário ativo
+  let transacoes = [];      // lista de transações do usuário atual
+
+  // ===================== FUNÇÕES DE LOGIN E CADASTRO =====================
+
+  // Mostra tela de cadastro
+  function mostrarCadastro() {
+    document.getElementById("login-container").classList.add("hidden");
+    document.getElementById("cadastro-container").classList.remove("hidden");
+  }
+
+  // Volta para tela de login
+  function mostrarLogin() {
+    document.getElementById("cadastro-container").classList.add("hidden");
+    document.getElementById("login-container").classList.remove("hidden");
+  }
+
+  // Cria novo usuário
+  function cadastrar() {
+    const usuario = document.getElementById("cadastro-usuario").value.trim();
+    const senha = document.getElementById("cadastro-senha").value.trim();
+
+    // Verifica se os campos estão vazios
+    if (!usuario || !senha) {
+      alert("Preencha todos os campos!");
+      return;
+    }
+
+    // Recupera usuários já cadastrados (ou cria lista nova)
+    let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+    // Impede duplicar usuário
+    if (usuarios.find(u => u.usuario === usuario)) {
+      alert("Usuário já existe!");
+      return;
+    }
+
+    // Adiciona novo usuário
+    usuarios.push({ usuario, senha });
+    localStorage.setItem("usuarios", JSON.stringify(usuarios));
+
+    alert("Usuário cadastrado com sucesso!");
+    mostrarLogin();
+  }
+
+  // Faz login do usuário
+  function login() {
+    const usuario = document.getElementById("login-usuario").value.trim();
+    const senha = document.getElementById("login-senha").value.trim();
+
+    // Busca usuário no "banco de dados" local
+    let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+    const encontrado = usuarios.find(u => u.usuario === usuario && u.senha === senha);
+
+    // Se achou, entra no sistema
+    if (encontrado) {
+      usuarioLogado = usuario;
+      transacoes = JSON.parse(localStorage.getItem("transacoes_" + usuario)) || [];
+
+      // Mostra a tela principal e esconde login
+      document.getElementById("login-container").classList.add("hidden");
+      document.getElementById("app-container").classList.remove("hidden");
+
+      atualizarTabela();
+    } else {
+      alert("Usuário ou senha incorretos!");
+    }
+  }
+
+  // Faz logout (volta para tela de login)
+  function logout() {
+    usuarioLogado = null;
+    document.getElementById("app-container").classList.add("hidden");
+    document.getElementById("login-container").classList.remove("hidden");
+  }
+
+  // ===================== FUNÇÕES DE TRANSAÇÕES =====================
+
+  // Adiciona nova transação
+  function adicionarTransacao() {
+    const descricao = document.getElementById("descricao").value.trim();
+    const valor = parseFloat(document.getElementById("valor").value);
+    const tipo = document.getElementById("tipo").value;
+
+    // Validação dos campos
+    if (!descricao || isNaN(valor) || valor <= 0) {
+      alert("Preencha corretamente!");
+      return;
+    }
+
+    // Cria objeto com data atual
+    const data = new Date().toLocaleDateString("pt-BR");
+    transacoes.push({ data, descricao, valor, tipo });
+
+    salvarTransacoes();  // grava no localStorage
+    atualizarTabela();   // atualiza a tela
+    limparCampos();      // limpa inputs
+  }
+
+  // Salva transações no banco local
+  function salvarTransacoes() {
+    localStorage.setItem("transacoes_" + usuarioLogado, JSON.stringify(transacoes));
+  }
+
+  // Exclui transação pelo índice
+  function removerTransacao(index) {
+    if (confirm("Deseja excluir esta transação?")) {
+      transacoes.splice(index, 1);
+      salvarTransacoes();
+      atualizarTabela();
+    }
+  }
+
+  // Limpa campos de input após adicionar
+  function limparCampos() {
+    document.getElementById("descricao").value = "";
+    document.getElementById("valor").value = "";
+  }
+
+  // ===================== FUNÇÕES DE EXIBIÇÃO =====================
+
+  // Atualiza tabela e cards de resumo
+  function atualizarTabela() {
+    const tbody = document.querySelector("#tabela tbody");
+    tbody.innerHTML = "";
+
+    let totalEntradas = 0;
+    let totalSaidas = 0;
+
+    // Gera linhas da tabela
+    transacoes.forEach((t, i) => {
+      if (t.tipo === "entrada") totalEntradas += t.valor;
+      else totalSaidas += t.valor;
+
+      const row = `<tr>
+        <td>${t.data}</td>
+        <td>${t.descricao}</td>
+        <td>${t.tipo}</td>
+        <td>R$ ${t.valor.toFixed(2)}</td>
+        <td><button onclick="removerTransacao(${i})">Excluir</button></td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+
+    // Atualiza valores dos cards
+    const saldo = totalEntradas - totalSaidas;
+    document.getElementById("total-entradas").innerText = "R$ " + totalEntradas.toFixed(2);
+    document.getElementById("total-saidas").innerText = "R$ " + totalSaidas.toFixed(2);
+    document.getElementById("saldo-total").innerText = "R$ " + saldo.toFixed(2);
+  }
+
+  // Filtro para mostrar só entradas, saídas ou todas
+  function filtrarTransacoes() {
+    const filtro = document.getElementById("filtro").value;
+    const tbody = document.querySelector("#tabela tbody");
+    tbody.innerHTML = "";
+
+    let totalEntradas = 0;
+    let totalSaidas = 0;
+
+    // Aplica o filtro
+    transacoes.forEach((t, i) => {
+      if (filtro !== "todas" && t.tipo !== filtro) return;
+
+      if (t.tipo === "entrada") totalEntradas += t.valor;
+      else totalSaidas += t.valor;
+
+      const row = `<tr>
+        <td>${t.data}</td>
+        <td>${t.descricao}</td>
+        <td>${t.tipo}</td>
+        <td>R$ ${t.valor.toFixed(2)}</td>
+        <td><button onclick="removerTransacao(${i})">Excluir</button></td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+
+    // Atualiza cards com base no filtro
+    const saldo = totalEntradas - totalSaidas;
+    document.getElementById("total-entradas").innerText = "R$ " + totalEntradas.toFixed(2);
+    document.getElementById("total-saidas").innerText = "R$ " + totalSaidas.toFixed(2);
+    document.getElementById("saldo-total").innerText = "R$ " + saldo.toFixed(2);
+  }
+</script>
+</body>
+</html>
